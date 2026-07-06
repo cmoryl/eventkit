@@ -273,8 +273,24 @@ const AgentPage: React.FC = () => {
                 }`}
               >
                 {m.role === "assistant" ? (
-                  <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:mt-3 prose-headings:mb-2 prose-p:my-2 prose-ul:my-2 prose-ol:my-2">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content || "…"}</ReactMarkdown>
+                  <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:mt-3 prose-headings:mb-2 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-img:rounded-xl prose-img:my-3 prose-img:border">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        img: ({ src, alt }) => {
+                          const isPending = typeof src === "string" && src.startsWith("gen:");
+                          if (isPending) {
+                            return (
+                              <span className="flex items-center gap-2 my-3 p-4 rounded-xl border bg-muted/40 text-sm text-muted-foreground">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                Rendering: {alt || "image"}…
+                              </span>
+                            );
+                          }
+                          return <img src={src} alt={alt} loading="lazy" />;
+                        },
+                      }}
+                    >{m.content || "…"}</ReactMarkdown>
                   </div>
                 ) : (
                   <p className="whitespace-pre-wrap">{m.content}</p>
