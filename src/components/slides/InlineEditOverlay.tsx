@@ -1616,6 +1616,14 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
                   } else {
                     setSelectedTextBoxId(tb.id);
                   }
+                  // Bring-to-front: move clicked box to the end of the array
+                  // (last-rendered = on top), so it sits above overlapping items.
+                  const all = slideRef.current.textBoxes || [];
+                  if (all.length > 1 && all[all.length - 1]?.id !== tb.id) {
+                    const rest = all.filter((t) => t.id !== tb.id);
+                    const moved = all.find((t) => t.id === tb.id);
+                    if (moved) onUpdate({ textBoxes: [...rest, moved] });
+                  }
                   if (!isEditing) startTbDrag(e, tb.id, 'move');
                 }}
                 onDoubleClick={(e) => { e.stopPropagation(); setEditingTextBoxId(tb.id); setSelectedTextBoxId(tb.id); setMultiIds([]); }}
