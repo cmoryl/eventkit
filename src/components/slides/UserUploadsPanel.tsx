@@ -142,7 +142,7 @@ const MediaTile: React.FC<{
       e.dataTransfer.effectAllowed = 'copy';
     }}
     onClick={onUse}
-    title={`${item.name}\nClick to add, drag onto canvas`}
+    title={`${item.name}\nDrag onto canvas to place as a free-floating image (drag anywhere to reposition).\nHold Shift = new slide · Alt = accent · ⌘/Ctrl = replace slide image`}
     className="group relative aspect-square rounded-md overflow-hidden border bg-background hover:ring-2 hover:ring-primary transition cursor-grab active:cursor-grabbing"
   >
     <img

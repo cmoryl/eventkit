@@ -1284,9 +1284,15 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
         }
         updateTextBox(drag.id, { xPct, yPct });
       } else {
-        const wPct = Math.max(8, Math.min(100, drag.orig.wPct + (dx / drag.rect.width) * 200));
-        const fontSize = Math.max(10, Math.min(200, drag.orig.fontSize + dy * 0.4));
-        updateTextBox(drag.id, { wPct, fontSize });
+        const wPct = Math.max(4, Math.min(100, drag.orig.wPct + (dx / drag.rect.width) * 200));
+        // Image boxes: only resize width (image keeps its own aspect ratio).
+        const tb = (slideRef.current.textBoxes || []).find((t) => t.id === drag.id);
+        if (tb && (tb as { kind?: string }).kind === 'image') {
+          updateTextBox(drag.id, { wPct });
+        } else {
+          const fontSize = Math.max(10, Math.min(200, drag.orig.fontSize + dy * 0.4));
+          updateTextBox(drag.id, { wPct, fontSize });
+        }
       }
     };
     const onUp = () => { tbDragRef.current = null; setGuides({ v: [], h: [] }); };
@@ -1534,6 +1540,20 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
                 }}
                 onDoubleClick={(e) => { e.stopPropagation(); setEditingTextBoxId(tb.id); setSelectedTextBoxId(tb.id); setMultiIds([]); }}
               >
+                {(tb as { kind?: string }).kind === 'image' && (tb as { imageUrl?: string }).imageUrl ? (
+                  <img
+                    src={(tb as { imageUrl?: string }).imageUrl}
+                    alt={(tb as { alt?: string }).alt || ''}
+                    draggable={false}
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      height: 'auto',
+                      pointerEvents: 'none',
+                      userSelect: 'none',
+                    }}
+                  />
+                ) : (
                 <div
                   contentEditable={isEditing && enabled}
                   suppressContentEditableWarning
@@ -1561,6 +1581,7 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
                 >
                   {tb.text}
                 </div>
+                )}
                 {isSelected && !isEditing && (
                   <div
                     className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-sm bg-primary border border-background cursor-nwse-resize"

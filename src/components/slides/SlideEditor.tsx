@@ -1048,7 +1048,11 @@ export function SlideEditor({ isOpen, onClose, assetType, assetName, brand, init
       return;
     }
 
-    // 2. BrandHub image URL → apply to active slide (Shift = new slide, Alt = accent image).
+    // 2. BrandHub / uploaded image URL → drop as free-floating draggable image
+    //    at the drop position. Modifiers:
+    //      Alt   = set as accent image
+    //      Shift = insert as new full-image slide
+    //      Meta/Ctrl = replace active slide's imageUrl (old behavior)
     if (hasAssetUrl) {
       const url = e.dataTransfer.getData(SLIDE_ASSET_IMAGE_MIME);
       if (url) {
@@ -1071,13 +1075,42 @@ export function SlideEditor({ isOpen, onClose, assetType, assetName, brand, init
           });
           setActiveIndex(activeIndex + 1);
           toast.success('Added image as new slide');
-        } else {
+        } else if (e.metaKey || e.ctrlKey) {
           applyImageUrlToSlide(url, activeIndex);
-          toast.success('Image added to slide');
+          toast.success('Image replaced on slide');
+        } else {
+          // Free-floating draggable image at drop location.
+          const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+          const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+          const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+          const id = `img-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+          setSlides((prev) => prev.map((s, i) => {
+            if (i !== activeIndex) return s;
+            const existing = s.textBoxes || [];
+            return {
+              ...s,
+              textBoxes: [
+                ...existing,
+                {
+                  id,
+                  kind: 'image' as const,
+                  imageUrl: url,
+                  text: '',
+                  xPct,
+                  yPct,
+                  wPct: 25,
+                  fontSize: 16,
+                  color: '#000000',
+                },
+              ],
+            };
+          }));
+          toast.success('Image added — drag to reposition');
         }
       }
       return;
     }
+
 
     // 3. OS files (existing behavior).
     const files = Array.from(e.dataTransfer.files);

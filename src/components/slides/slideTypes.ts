@@ -257,6 +257,12 @@ export interface SlideData {
     align?: 'left' | 'center' | 'right';
     weight?: 400 | 500 | 600 | 700 | 800;
     italic?: boolean;
+    /** Optional kind — 'image' renders imageUrl instead of editable text. */
+    kind?: 'text' | 'image';
+    /** For kind='image': the image URL to render. */
+    imageUrl?: string;
+    /** Alt text for image boxes. */
+    alt?: string;
   }>;
   /**
    * Optional Gamma-style accent image overlay. Renders independently of the
