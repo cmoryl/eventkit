@@ -3,6 +3,13 @@ import type { SlideData } from './slideTypes';
 import { GraphicSwapPopover } from './GraphicSwapPopover';
 import { safeSvgMarkup, escapeHtmlAttr } from '@/utils/svgUtils';
 
+// Module-level clipboard: persists across slides so Cmd/Ctrl+C on one slide
+// then switching slides and Cmd/Ctrl+V pastes the same boxes onto the new
+// active slide. Stored as raw text-box payloads (no ids).
+type TbClipItem = NonNullable<SlideData['textBoxes']>[number];
+let SLIDE_CLIPBOARD: TbClipItem[] = [];
+
+
 interface Props {
   slide: SlideData;
   onUpdate: (updates: Partial<SlideData>) => void;
