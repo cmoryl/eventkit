@@ -1357,6 +1357,26 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
         return;
       }
 
+      // Cmd/Ctrl+V → paste clipboard boxes onto THIS slide. Works even when
+      // nothing is selected (that's the whole point of cross-slide paste).
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'v' || e.key === 'V')) {
+        if (SLIDE_CLIPBOARD.length === 0) return;
+        e.preventDefault();
+        const mkId = (i: number) =>
+          `tb-${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 6)}`;
+        // Slight offset so pasted copies aren't hidden directly under originals.
+        const pastes = SLIDE_CLIPBOARD.map((tb, i) => ({
+          ...tb,
+          id: mkId(i),
+          xPct: Math.max(0, Math.min(98, tb.xPct + 3)),
+          yPct: Math.max(0, Math.min(98, tb.yPct + 3)),
+        }));
+        onUpdate({ textBoxes: [...all, ...pastes] } as Partial<SlideData>);
+        setSelectedTextBoxId(pastes[0].id);
+        setMultiIds(pastes.slice(1).map((p) => p.id));
+        return;
+      }
+
       if (effectiveIds.length === 0) return;
       const selected = all.filter((t) => effectiveIds.includes(t.id));
       if (selected.length === 0) return;
