@@ -3,6 +3,13 @@ import type { SlideData } from './slideTypes';
 import { GraphicSwapPopover } from './GraphicSwapPopover';
 import { safeSvgMarkup, escapeHtmlAttr } from '@/utils/svgUtils';
 
+// Module-level clipboard: persists across slides so Cmd/Ctrl+C on one slide
+// then switching slides and Cmd/Ctrl+V pastes the same boxes onto the new
+// active slide. Stored as raw text-box payloads (no ids).
+type TbClipItem = NonNullable<SlideData['textBoxes']>[number];
+let SLIDE_CLIPBOARD: TbClipItem[] = [];
+
+
 interface Props {
   slide: SlideData;
   onUpdate: (updates: Partial<SlideData>) => void;
@@ -1350,9 +1357,47 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
         return;
       }
 
+      // Cmd/Ctrl+V → paste clipboard boxes onto THIS slide. Works even when
+      // nothing is selected (that's the whole point of cross-slide paste).
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'v' || e.key === 'V')) {
+        if (SLIDE_CLIPBOARD.length === 0) return;
+        e.preventDefault();
+        const mkId = (i: number) =>
+          `tb-${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 6)}`;
+        // Slight offset so pasted copies aren't hidden directly under originals.
+        const pastes = SLIDE_CLIPBOARD.map((tb, i) => ({
+          ...tb,
+          id: mkId(i),
+          xPct: Math.max(0, Math.min(98, tb.xPct + 3)),
+          yPct: Math.max(0, Math.min(98, tb.yPct + 3)),
+        }));
+        onUpdate({ textBoxes: [...all, ...pastes] } as Partial<SlideData>);
+        setSelectedTextBoxId(pastes[0].id);
+        setMultiIds(pastes.slice(1).map((p) => p.id));
+        return;
+      }
+
       if (effectiveIds.length === 0) return;
       const selected = all.filter((t) => effectiveIds.includes(t.id));
       if (selected.length === 0) return;
+
+      // Cmd/Ctrl+C → copy current selection to the module clipboard.
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'c' || e.key === 'C')) {
+        e.preventDefault();
+        SLIDE_CLIPBOARD = selected.map(({ id: _id, ...rest }) => ({ ...rest, id: '' }));
+        return;
+      }
+      // Cmd/Ctrl+X → cut: copy then delete.
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'x' || e.key === 'X')) {
+        e.preventDefault();
+        SLIDE_CLIPBOARD = selected.map(({ id: _id, ...rest }) => ({ ...rest, id: '' }));
+        const keep = all.filter((t) => !effectiveIds.includes(t.id));
+        onUpdate({ textBoxes: keep } as Partial<SlideData>);
+        setSelectedTextBoxId(null);
+        setMultiIds([]);
+        return;
+      }
+
 
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
