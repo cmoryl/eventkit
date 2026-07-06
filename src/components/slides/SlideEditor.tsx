@@ -1952,7 +1952,7 @@ export function SlideEditor({ isOpen, onClose, assetType, assetName, brand, init
                 onClick={() => setIsGridView(!isGridView)}
               >
                 <Grid3X3 className="h-3.5 w-3.5 mr-1.5" />
-                Grid
+                {isGridView ? 'Editor' : 'Arrange'}
               </Button>
 
               <Button size="sm" variant="outline" onClick={() => setIsPresentationMode(true)}>
