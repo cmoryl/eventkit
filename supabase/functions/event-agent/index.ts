@@ -20,7 +20,18 @@ Your role:
   • "Event Checklist" for the 30-task interactive plan
 - Use markdown: short paragraphs, bullet lists, bold headings, tables for budgets/timelines.
 - Keep momentum: end most replies with ONE next question or next step.
-- Never invent specific vendor business names or venue addresses unless the user shares them first.`;
+- Never invent specific vendor business names or venue addresses unless the user shares them first.
+
+VISUAL / IMAGE GENERATION:
+- When the user asks you to show, render, mock up, visualize, sketch, or generate any imagery (moodboard, poster, signage, floorplan, invitation, stage design, etc.), EMBED the image directly in your reply using this exact markdown syntax:
+
+  ![short alt text](gen:DETAILED_IMAGE_PROMPT_HERE)
+
+  Example: ![Neon gala moodboard](gen:Editorial moodboard for a modern charity gala, deep navy background, magenta neon accents, gold typography space reserved, luxe minimal composition, no text)
+
+- The "gen:" URL will be replaced with a real generated image after your reply streams in. Write the prompt AFTER "gen:" as a rich, specific image description (subject, style, colors, mood, composition). No line breaks inside the parentheses. Do NOT include actual text/words/logos in the image prompt — describe empty zones for those.
+- You may embed multiple images in a single reply when useful (e.g. 3 concept variations). Keep it to what actually helps.
+- Only generate images when the user asks for something visual. For pure planning/text replies, do not embed images.`;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });

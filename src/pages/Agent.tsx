@@ -142,7 +142,62 @@ const AgentPage: React.FC = () => {
     } finally {
       setIsLoading(false);
       abortRef.current = null;
+      // Resolve any gen:<prompt> image placeholders the assistant emitted.
+      await resolveGenImages();
     }
+  };
+
+  const resolveGenImages = async () => {
+    setMessages((prev) => {
+      // Snapshot & kick off async replacement outside the setter
+      const idx = prev.length - 1;
+      const last = prev[idx];
+      if (!last || last.role !== "assistant") return prev;
+      const matches = Array.from(last.content.matchAll(/!\[([^\]]*)\]\(gen:([^)]+)\)/g));
+      if (matches.length === 0) return prev;
+
+      (async () => {
+        const { supabase } = await import("@/integrations/supabase/client");
+        const { data: sessionData } = await supabase.auth.getSession();
+        const accessToken = sessionData?.session?.access_token;
+        if (!accessToken) return;
+        const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/agent-image`;
+
+        for (const m of matches) {
+          const alt = m[1];
+          const promptRaw = m[2].trim();
+          const marker = `![${alt}](gen:${m[2]})`;
+          try {
+            const resp = await fetch(url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+                apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+              },
+              body: JSON.stringify({ prompt: promptRaw }),
+            });
+            if (!resp.ok) {
+              setMessages((cur) => cur.map((msg, i) =>
+                i === cur.length - 1 && msg.role === "assistant"
+                  ? { ...msg, content: msg.content.replace(marker, `_⚠️ Image failed to render (${resp.status})_`) }
+                  : msg,
+              ));
+              continue;
+            }
+            const { imageUrl } = await resp.json();
+            setMessages((cur) => cur.map((msg, i) =>
+              i === cur.length - 1 && msg.role === "assistant"
+                ? { ...msg, content: msg.content.replace(marker, `![${alt}](${imageUrl})`) }
+                : msg,
+            ));
+          } catch (e) {
+            console.error("image resolve error", e);
+          }
+        }
+      })();
+      return prev;
+    });
   };
 
   const reset = () => {
@@ -218,8 +273,24 @@ const AgentPage: React.FC = () => {
                 }`}
               >
                 {m.role === "assistant" ? (
-                  <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:mt-3 prose-headings:mb-2 prose-p:my-2 prose-ul:my-2 prose-ol:my-2">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content || "…"}</ReactMarkdown>
+                  <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:mt-3 prose-headings:mb-2 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-img:rounded-xl prose-img:my-3 prose-img:border">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        img: ({ src, alt }) => {
+                          const isPending = typeof src === "string" && src.startsWith("gen:");
+                          if (isPending) {
+                            return (
+                              <span className="flex items-center gap-2 my-3 p-4 rounded-xl border bg-muted/40 text-sm text-muted-foreground">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                Rendering: {alt || "image"}…
+                              </span>
+                            );
+                          }
+                          return <img src={src} alt={alt} loading="lazy" />;
+                        },
+                      }}
+                    >{m.content || "…"}</ReactMarkdown>
                   </div>
                 ) : (
                   <p className="whitespace-pre-wrap">{m.content}</p>
