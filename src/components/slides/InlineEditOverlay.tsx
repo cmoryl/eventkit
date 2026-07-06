@@ -1284,9 +1284,15 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
         }
         updateTextBox(drag.id, { xPct, yPct });
       } else {
-        const wPct = Math.max(8, Math.min(100, drag.orig.wPct + (dx / drag.rect.width) * 200));
-        const fontSize = Math.max(10, Math.min(200, drag.orig.fontSize + dy * 0.4));
-        updateTextBox(drag.id, { wPct, fontSize });
+        const wPct = Math.max(4, Math.min(100, drag.orig.wPct + (dx / drag.rect.width) * 200));
+        // Image boxes: only resize width (image keeps its own aspect ratio).
+        const tb = (slideRef.current.textBoxes || []).find((t) => t.id === drag.id);
+        if (tb && (tb as { kind?: string }).kind === 'image') {
+          updateTextBox(drag.id, { wPct });
+        } else {
+          const fontSize = Math.max(10, Math.min(200, drag.orig.fontSize + dy * 0.4));
+          updateTextBox(drag.id, { wPct, fontSize });
+        }
       }
     };
     const onUp = () => { tbDragRef.current = null; setGuides({ v: [], h: [] }); };
