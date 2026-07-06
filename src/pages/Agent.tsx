@@ -142,7 +142,62 @@ const AgentPage: React.FC = () => {
     } finally {
       setIsLoading(false);
       abortRef.current = null;
+      // Resolve any gen:<prompt> image placeholders the assistant emitted.
+      await resolveGenImages();
     }
+  };
+
+  const resolveGenImages = async () => {
+    setMessages((prev) => {
+      // Snapshot & kick off async replacement outside the setter
+      const idx = prev.length - 1;
+      const last = prev[idx];
+      if (!last || last.role !== "assistant") return prev;
+      const matches = Array.from(last.content.matchAll(/!\[([^\]]*)\]\(gen:([^)]+)\)/g));
+      if (matches.length === 0) return prev;
+
+      (async () => {
+        const { supabase } = await import("@/integrations/supabase/client");
+        const { data: sessionData } = await supabase.auth.getSession();
+        const accessToken = sessionData?.session?.access_token;
+        if (!accessToken) return;
+        const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/agent-image`;
+
+        for (const m of matches) {
+          const alt = m[1];
+          const promptRaw = m[2].trim();
+          const marker = `![${alt}](gen:${m[2]})`;
+          try {
+            const resp = await fetch(url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+                apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+              },
+              body: JSON.stringify({ prompt: promptRaw }),
+            });
+            if (!resp.ok) {
+              setMessages((cur) => cur.map((msg, i) =>
+                i === cur.length - 1 && msg.role === "assistant"
+                  ? { ...msg, content: msg.content.replace(marker, `_⚠️ Image failed to render (${resp.status})_`) }
+                  : msg,
+              ));
+              continue;
+            }
+            const { imageUrl } = await resp.json();
+            setMessages((cur) => cur.map((msg, i) =>
+              i === cur.length - 1 && msg.role === "assistant"
+                ? { ...msg, content: msg.content.replace(marker, `![${alt}](${imageUrl})`) }
+                : msg,
+            ));
+          } catch (e) {
+            console.error("image resolve error", e);
+          }
+        }
+      })();
+      return prev;
+    });
   };
 
   const reset = () => {
