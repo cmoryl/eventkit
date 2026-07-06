@@ -1381,6 +1381,24 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
       const selected = all.filter((t) => effectiveIds.includes(t.id));
       if (selected.length === 0) return;
 
+      // Cmd/Ctrl+C → copy current selection to the module clipboard.
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'c' || e.key === 'C')) {
+        e.preventDefault();
+        SLIDE_CLIPBOARD = selected.map(({ id: _id, ...rest }) => ({ ...rest, id: '' }));
+        return;
+      }
+      // Cmd/Ctrl+X → cut: copy then delete.
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'x' || e.key === 'X')) {
+        e.preventDefault();
+        SLIDE_CLIPBOARD = selected.map(({ id: _id, ...rest }) => ({ ...rest, id: '' }));
+        const keep = all.filter((t) => !effectiveIds.includes(t.id));
+        onUpdate({ textBoxes: keep } as Partial<SlideData>);
+        setSelectedTextBoxId(null);
+        setMultiIds([]);
+        return;
+      }
+
+
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         const keep = all.filter((t) => !effectiveIds.includes(t.id));
