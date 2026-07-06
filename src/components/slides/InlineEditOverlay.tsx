@@ -641,7 +641,8 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
       }
       const section = t.closest<HTMLElement>('[data-slide-section]');
       if (section) {
-        section.title = 'Alt+click or click padding to select section · drag to move';
+        section.style.cursor = 'move';
+        section.title = 'Click and drag to move · double-click text/image to edit';
       }
     };
 
