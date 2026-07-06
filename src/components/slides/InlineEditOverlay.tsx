@@ -1336,10 +1336,21 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
     if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {
       if (editingTextBoxId) return;
-      if (effectiveIds.length === 0) return;
       const ae = document.activeElement as HTMLElement | null;
       if (ae && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
       const all = slideRef.current.textBoxes || [];
+
+      // Cmd/Ctrl+A → select every visible box on this slide (multi-select all).
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'a' || e.key === 'A')) {
+        const visible = all.filter((t) => !(t as { __hidden?: boolean }).__hidden);
+        if (visible.length === 0) return;
+        e.preventDefault();
+        setSelectedTextBoxId(visible[0].id);
+        setMultiIds(visible.slice(1).map((t) => t.id));
+        return;
+      }
+
+      if (effectiveIds.length === 0) return;
       const selected = all.filter((t) => effectiveIds.includes(t.id));
       if (selected.length === 0) return;
 
