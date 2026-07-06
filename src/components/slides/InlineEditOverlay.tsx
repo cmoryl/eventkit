@@ -1540,6 +1540,20 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
                 }}
                 onDoubleClick={(e) => { e.stopPropagation(); setEditingTextBoxId(tb.id); setSelectedTextBoxId(tb.id); setMultiIds([]); }}
               >
+                {(tb as { kind?: string }).kind === 'image' && (tb as { imageUrl?: string }).imageUrl ? (
+                  <img
+                    src={(tb as { imageUrl?: string }).imageUrl}
+                    alt={(tb as { alt?: string }).alt || ''}
+                    draggable={false}
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      height: 'auto',
+                      pointerEvents: 'none',
+                      userSelect: 'none',
+                    }}
+                  />
+                ) : (
                 <div
                   contentEditable={isEditing && enabled}
                   suppressContentEditableWarning
@@ -1567,6 +1581,7 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
                 >
                   {tb.text}
                 </div>
+                )}
                 {isSelected && !isEditing && (
                   <div
                     className="absolute -bottom-1.5 -right-1.5 w-3 h-3 rounded-sm bg-primary border border-background cursor-nwse-resize"
