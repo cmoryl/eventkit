@@ -507,17 +507,40 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
       });
     };
 
-    // DRAG to move sections (mousedown on a selected section starts a drag)
+    // DRAG to move sections — plain mousedown on any section auto-selects
+    // and begins a drag. Editable text fields / images keep their own handlers.
     const onMouseDown = (e: MouseEvent) => {
       if (!enabled) return;
+      if (e.button !== 0) return;
       const target = e.target as HTMLElement;
-      if (target.closest('[data-slide-field], [data-slide-image], img, [contenteditable="true"]')) return;
-      const sectionEl = target.closest<HTMLElement>('[data-slide-section][data-section-selected]');
+      if (target.closest('[data-slide-field], [data-slide-image], img, [contenteditable="true"], [data-tb-id], [data-slide-shape]')) return;
+      const sectionEl = target.closest<HTMLElement>('[data-slide-section]');
       if (!sectionEl) return;
       e.preventDefault();
       const id = sectionEl.getAttribute('data-slide-section')!;
       const wrapRect = root.getBoundingClientRect();
+      const rect = sectionEl.getBoundingClientRect();
       const ov = slideRef.current.demoSectionOverrides?.[id];
+
+      // Auto-select this section (visual outline + toolbar) so the user sees
+      // what they're moving without needing a prior Alt+click.
+      document.querySelectorAll<HTMLElement>('[data-section-selected]').forEach((n) => {
+        n.removeAttribute('data-section-selected');
+        n.style.outline = '';
+      });
+      sectionEl.setAttribute('data-section-selected', '1');
+      sectionEl.style.outline = '2px solid hsl(var(--primary))';
+      sectionEl.style.outlineOffset = '4px';
+      setSectionToolbar({
+        id,
+        x: rect.left - wrapRect.left + rect.width / 2,
+        y: rect.top - wrapRect.top,
+        left: rect.left - wrapRect.left,
+        top: rect.top - wrapRect.top,
+        width: rect.width,
+        height: rect.height,
+      });
+
       dragRef.current = {
         id,
         el: sectionEl,
@@ -618,7 +641,8 @@ export function InlineEditOverlay({ slide, onUpdate: rawOnUpdate, enabled = true
       }
       const section = t.closest<HTMLElement>('[data-slide-section]');
       if (section) {
-        section.title = 'Alt+click or click padding to select section · drag to move';
+        section.style.cursor = 'move';
+        section.title = 'Click and drag to move · double-click text/image to edit';
       }
     };
 
