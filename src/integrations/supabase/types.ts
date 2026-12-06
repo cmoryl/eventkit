@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -25,6 +25,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agent_key?: string
           created_at?: string
@@ -58,6 +59,7 @@ export type Database = {
           rating: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           edits_made?: Json | null
@@ -104,6 +106,7 @@ export type Database = {
           style_description: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_type: string
           color_palette?: Json | null
@@ -156,8 +159,9 @@ export type Database = {
           updated_at: string
           usage_count: number | null
           user_id: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           confidence_score?: number | null
@@ -169,7 +173,7 @@ export type Database = {
           updated_at?: string
           usage_count?: number | null
           user_id?: string | null
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           category?: string | null
@@ -182,7 +186,7 @@ export type Database = {
           updated_at?: string
           usage_count?: number | null
           user_id?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -192,21 +196,22 @@ export type Database = {
           id: string
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           created_at?: string
           id?: string
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -253,6 +258,7 @@ export type Database = {
           updated_at: string | null
           writing_style: string | null
         }
+        ComputedFields: never
         Insert: {
           accent_color?: string | null
           accent_font?: string | null
@@ -349,7 +355,7 @@ export type Database = {
       }
       brandhub_push_log: {
         Row: {
-          assets_pushed: Json
+          assets_pushed: NonNullable<Json>
           brand_id: string
           brandhub_token: string
           created_at: string
@@ -359,8 +365,9 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          assets_pushed?: Json
+          assets_pushed?: NonNullable<Json>
           brand_id: string
           brandhub_token: string
           created_at?: string
@@ -371,7 +378,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          assets_pushed?: Json
+          assets_pushed?: NonNullable<Json>
           brand_id?: string
           brandhub_token?: string
           created_at?: string
@@ -408,6 +415,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           brandhub_auto_sync?: boolean | null
           brandhub_last_checked?: string | null
@@ -449,20 +457,21 @@ export type Database = {
           download_url: string | null
           filename: string | null
           id: string
-          outline: Json
+          outline: NonNullable<Json>
           source_kind: string | null
           subtitle: string | null
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           brand_id?: string | null
           created_at?: string
           download_url?: string | null
           filename?: string | null
           id?: string
-          outline: Json
+          outline: NonNullable<Json>
           source_kind?: string | null
           subtitle?: string | null
           title: string
@@ -475,7 +484,7 @@ export type Database = {
           download_url?: string | null
           filename?: string | null
           id?: string
-          outline?: Json
+          outline?: NonNullable<Json>
           source_kind?: string | null
           subtitle?: string | null
           title?: string
@@ -486,27 +495,28 @@ export type Database = {
       }
       deck_templates: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           description: string | null
           id: string
           is_shared: boolean
           name: string
-          palette: Json
+          palette: NonNullable<Json>
           source_kind: string
           theme_prompt: string | null
           thumbnail: string | null
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           description?: string | null
           id?: string
           is_shared?: boolean
           name: string
-          palette?: Json
+          palette?: NonNullable<Json>
           source_kind: string
           theme_prompt?: string | null
           thumbnail?: string | null
@@ -514,13 +524,13 @@ export type Database = {
           user_id: string
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           description?: string | null
           id?: string
           is_shared?: boolean
           name?: string
-          palette?: Json
+          palette?: NonNullable<Json>
           source_kind?: string
           theme_prompt?: string | null
           thumbnail?: string | null
@@ -532,17 +542,17 @@ export type Database = {
       editable_templates: {
         Row: {
           asset_type: string
-          background: Json
+          background: NonNullable<Json>
           category: string
           color_mode: string | null
           created_at: string
           created_by: string | null
-          default_colors: Json
-          default_fonts: Json
+          default_colors: NonNullable<Json>
+          default_fonts: NonNullable<Json>
           description: string | null
-          dimensions: Json
+          dimensions: NonNullable<Json>
           dpi: number | null
-          fields: Json
+          fields: NonNullable<Json>
           id: string
           is_premium: boolean | null
           is_system_template: boolean | null
@@ -555,19 +565,20 @@ export type Database = {
           updated_at: string
           vendor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_type: string
-          background?: Json
+          background?: NonNullable<Json>
           category?: string
           color_mode?: string | null
           created_at?: string
           created_by?: string | null
-          default_colors?: Json
-          default_fonts?: Json
+          default_colors?: NonNullable<Json>
+          default_fonts?: NonNullable<Json>
           description?: string | null
-          dimensions?: Json
+          dimensions?: NonNullable<Json>
           dpi?: number | null
-          fields?: Json
+          fields?: NonNullable<Json>
           id: string
           is_premium?: boolean | null
           is_system_template?: boolean | null
@@ -582,17 +593,17 @@ export type Database = {
         }
         Update: {
           asset_type?: string
-          background?: Json
+          background?: NonNullable<Json>
           category?: string
           color_mode?: string | null
           created_at?: string
           created_by?: string | null
-          default_colors?: Json
-          default_fonts?: Json
+          default_colors?: NonNullable<Json>
+          default_fonts?: NonNullable<Json>
           description?: string | null
-          dimensions?: Json
+          dimensions?: NonNullable<Json>
           dpi?: number | null
-          fields?: Json
+          fields?: NonNullable<Json>
           id?: string
           is_premium?: boolean | null
           is_system_template?: boolean | null
@@ -625,6 +636,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_ai_calls?: number
           completed_assets?: number
@@ -674,6 +686,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           badge_text?: string | null
           created_at?: string
@@ -712,6 +725,7 @@ export type Database = {
           x: number
           y: number
         }
+        ComputedFields: never
         Insert: {
           asset_type: string
           brand_id?: string | null
@@ -763,12 +777,13 @@ export type Database = {
           resolution_dpi: number | null
           safe_zone_inches: number | null
           source_vendor: string | null
-          specs: Json
+          specs: NonNullable<Json>
           thumbnail_url: string | null
           updated_at: string
           user_id: string
           width_inches: number | null
         }
+        ComputedFields: never
         Insert: {
           asset_type?: string | null
           bleed_inches?: number | null
@@ -787,7 +802,7 @@ export type Database = {
           resolution_dpi?: number | null
           safe_zone_inches?: number | null
           source_vendor?: string | null
-          specs?: Json
+          specs?: NonNullable<Json>
           thumbnail_url?: string | null
           updated_at?: string
           user_id: string
@@ -811,7 +826,7 @@ export type Database = {
           resolution_dpi?: number | null
           safe_zone_inches?: number | null
           source_vendor?: string | null
-          specs?: Json
+          specs?: NonNullable<Json>
           thumbnail_url?: string | null
           updated_at?: string
           user_id?: string
@@ -837,6 +852,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           applied_brand_id?: string | null
           avatar_url?: string | null
@@ -878,6 +894,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           asset_type: string
           content?: string | null
@@ -919,7 +936,7 @@ export type Database = {
           color_palette: Json | null
           created_at: string
           description: string | null
-          event_details: Json
+          event_details: NonNullable<Json>
           folders: Json | null
           generated_assets: Json | null
           id: string
@@ -929,13 +946,14 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           brand_adherence_mode?: string | null
           brand_id?: string | null
           color_palette?: Json | null
           created_at?: string
           description?: string | null
-          event_details?: Json
+          event_details?: NonNullable<Json>
           folders?: Json | null
           generated_assets?: Json | null
           id?: string
@@ -951,7 +969,7 @@ export type Database = {
           color_palette?: Json | null
           created_at?: string
           description?: string | null
-          event_details?: Json
+          event_details?: NonNullable<Json>
           folders?: Json | null
           generated_assets?: Json | null
           id?: string
@@ -985,6 +1003,7 @@ export type Database = {
           usage_count: number | null
           variables: Json | null
         }
+        ComputedFields: never
         Insert: {
           asset_type: string
           created_at?: string
@@ -1027,6 +1046,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_type: string
           created_at?: string
@@ -1068,6 +1088,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           api_key_encrypted?: string | null
           config?: Json | null
@@ -1112,6 +1133,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auto_generate?: boolean | null
           created_at?: string | null
@@ -1186,6 +1208,7 @@ export type Database = {
           width_inches: number | null
           width_px: number | null
         }
+        ComputedFields: never
         Insert: {
           asset_type: string
           base_prompt?: string | null
@@ -1262,6 +1285,7 @@ export type Database = {
           user_id: string
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           height?: number | null
@@ -1300,6 +1324,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1342,12 +1367,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1371,11 +1396,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1396,11 +1421,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1421,11 +1446,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1438,11 +1463,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
