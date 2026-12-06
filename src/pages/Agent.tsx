@@ -2,10 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Send, Sparkles, ArrowLeft, Loader2, RefreshCw, Download } from "lucide-react";
+import { Send, Sparkles, ArrowLeft, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AgentDataExportDialog } from "@/components/agent/AgentDataExportDialog";
 import { useToast } from "@/hooks/use-toast";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -31,7 +30,6 @@ const AgentPage: React.FC = () => {
   });
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -228,16 +226,11 @@ const AgentPage: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" onClick={() => setExportOpen(true)} aria-label="Export saved EventKIT data">
-              <Download className="h-4 w-4" /> <span className="hidden sm:inline">Export</span>
+          {messages.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={reset}>
+              <RefreshCw className="h-4 w-4" /> New chat
             </Button>
-            {messages.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={reset}>
-                <RefreshCw className="h-4 w-4" /> <span className="hidden sm:inline">New chat</span>
-              </Button>
-            )}
-          </div>
+          )}
         </div>
       </header>
 
@@ -350,8 +343,6 @@ const AgentPage: React.FC = () => {
           </p>
         </div>
       </footer>
-
-      <AgentDataExportDialog open={exportOpen} onOpenChange={setExportOpen} />
     </div>
   );
 };
